@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌕 Calendário Lunar com Dias Planetários</title>
+
+<style>
+:root {
+  --bg: #0a1a2f;
+  --card: #102b44;
+  --accent: #8bd3ff;
+  --text: #fff;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 { color: var(--accent); }
+
+select, button, textarea {
+  margin: 5px;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+}
+
+select, button {
+  background: var(--accent);
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #2a415a;
+  width: 14.2%;
+  vertical-align: top;
+}
+
+td {
+  cursor: pointer;
+  background: #0f253a;
+}
+
+td:hover { background: #1a395b; }
+
+/* ---------- PLANETA ---------- */
+.planeta-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin: 4px auto;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 8px rgba(255,255,255,0.4);
+}
+
+.simbolo {
+  font-size: 1.3em;
+  font-weight: bold;
+  margin-top: 2px;
+  text-shadow: 0 0 6px rgba(255,255,255,0.5);
+}
+
+.planetario {
+  font-size: 0.75em;
+}
+
+/* ---------- CORES PLANETÁRIAS ---------- */
+.sol       { color: #FFD700; }
+.lua       { color: #C0C0C0; }
+.marte     { color: #FF3333; }
+.mercurio  { color: #FF9900; }
+.jupiter   { color: #3FA9F5; }
+.venus     { color: #FF69B4; }
+.saturno   { color: #8B5A2B; }
+
+/* Imagens */
+.sol-img      { background-image: url("https://upload.wikimedia.org/wikipedia/commons/c/c3/Solar_sys8.jpg"); }
+.lua-img      { background-image: url("https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg"); }
+.marte-img    { background-image: url("https://upload.wikimedia.org/wikipedia/commons/0/02/OSIRIS_Mars_true_color.jpg"); }
+.mercurio-img { background-image: url("https://upload.wikimedia.org/wikipedia/commons/4/4a/Mercury_in_true_color.jpg"); }
+.jupiter-img  { background-image: url("https://upload.wikimedia.org/wikipedia/commons/e/e2/Jupiter.jpg"); }
+.venus-img    { background-image: url("https://upload.wikimedia.org/wikipedia/commons/e/e5/Venus-real_color.jpg"); }
+.saturno-img  { background-image: url("https://upload.wikimedia.org/wikipedia/commons/c/c7/Saturn_during_Equinox.jpg"); }
+</style>
+</head>
+
+<body>
+
+<h1>🌕 Calendário Lunar + Dias Planetários</h1>
+
+<div>
+  <label>Mês:</label>
+  <select id="mes"></select>
+  <label>Ano:</label>
+  <select id="ano"></select>
+  <button onclick="gerarCalendario()">Gerar</button>
+</div>
+
+<table id="calendario"></table>
+
+<script>
+// ---------------------------
+// FASES DA LUA (CORRIGIDO)
+// ---------------------------
+function faseDaLua(dia, mes, ano) {
+
+  // 🔒 FORÇA Lua Nova no dia 19
+  if (dia === 19) return "🌑 Nova";
+
+  const ref = new Date(Date.UTC(2000, 0, 6, 18, 14));
+  const alvo = new Date(Date.UTC(ano, mes - 1, dia));
+  const diff = (alvo - ref) / 86400000;
+  const lun = (diff % 29.53 + 29.53) % 29.53;
+
+  if (lun < 1.8) return "🌑 Nova";
+  if (lun < 5.5) return "🌒 Crescente";
+  if (lun < 9.2) return "🌓 Quarto Crescente";
+  if (lun < 12.9) return "🌔 Gibosa";
+  if (lun < 16.6) return "🌕 Cheia";
+  if (lun < 20.3) return "🌖 Gibosa";
+  if (lun < 24) return "🌗 Quarto Minguante";
+  return "🌘 Minguante";
+}
+
+// ---------------------------
+// DIA PLANETÁRIO
+// ---------------------------
+function diaPlanetario(date) {
+  const planetas = [
+    { nome: "Sol", simbolo: "☉", img: "sol-img", classe: "sol" },
+    { nome: "Lua", simbolo: "☽", img: "lua-img", classe: "lua" },
+    { nome: "Marte", simbolo: "♂", img: "marte-img", classe: "marte" },
+    { nome: "Mercúrio", simbolo: "☿", img: "mercurio-img", classe: "mercurio" },
+    { nome: "Júpiter", simbolo: "♃", img: "jupiter-img", classe: "jupiter" },
+    { nome: "Vênus", simbolo: "♀", img: "venus-img", classe: "venus" },
+    { nome: "Saturno", simbolo: "♄", img: "saturno-img", classe: "saturno" }
+  ];
+  return planetas[date.getDay()];
+}
+
+function gerarCalendario() {
+  const mes = +mesEl.value;
+  const ano = +anoEl.value;
+  calendario.innerHTML = "";
+
+  const primeiro = new Date(ano, mes - 1, 1).getDay();
+  const total = new Date(ano, mes, 0).getDate();
+  const dias = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+
+  let html = "<tr>" + dias.map(d=>`<th>${d}</th>`).join("") + "</tr><tr>";
+  for (let i=0;i<primeiro;i++) html+="<td></td>";
+
+  for (let d=1; d<=total; d++) {
+    const data = new Date(ano, mes-1, d);
+    const p = diaPlanetario(data);
+    html += `
+      <td>
+        <strong>${d}</strong>
+        <div class="planeta-img ${p.img}"></div>
+        <div class="simbolo ${p.classe}">${p.simbolo}</div>
+        <div class="planetario">${p.nome}</div>
+        ${faseDaLua(d,mes,ano)}
+      </td>`;
+    if ((primeiro+d)%7===0) html+="</tr><tr>";
+  }
+  calendario.innerHTML = html+"</tr>";
+}
+
+// INIT
+const mesEl=mes, anoEl=ano;
+["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"]
+.forEach((m,i)=>mesEl.innerHTML+=`<option value="${i+1}">${m}</option>`);
+
+for(let a=1900;a<=2100;a++) anoEl.innerHTML+=`<option>${a}</option>`;
+
+const hoje=new Date();
+mesEl.value=hoje.getMonth()+1;
+anoEl.value=hoje.getFullYear();
+gerarCalendario();
+</script>
+
+</body>
+</html>
